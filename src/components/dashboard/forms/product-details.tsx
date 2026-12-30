@@ -1,12 +1,12 @@
 "use client"
 
 // Prisma model, schema
-import { Category, Store } from "@/generated/prisma/client";
+import { Category, Store, SubCategory } from "@/generated/prisma/client";
 import { ProductFormSchema } from "@/lib/schemas";
 
 // React, Next.js
 import { FC, useEffect, useState } from "react";
-import {useForm} from 'react-hook-form';
+import {useForm, useWatch} from 'react-hook-form';
 import { useRouter } from "next/navigation";
 
 // utilities
@@ -31,6 +31,7 @@ import { upsertStore } from "@/queries/store";
 import { ProductTypeWithVariantType } from "@/lib/types";
 import ImagesPreviewGrid from "../shared/images-preview-grid";
 import ClickToAddInputs from "./click-to-add";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 //interface from store schema already defined
@@ -48,6 +49,9 @@ const ProductDetails: FC<ProductDetailsProps> = ({
     // Hook for routing
     const router = useRouter();
 
+    // State for subCategories
+    const [subCategories, setSubCategories] = useState<SubCategory[]>([])
+
      // Temporary state for images
     const [images, setImages] = useState <{ url: string }[]>([]);
 
@@ -58,6 +62,11 @@ const ProductDetails: FC<ProductDetailsProps> = ({
       //   {color: "", hex: ""}
       // ]
     );
+
+    // state for sizes
+    const [sizes, setSizes] = useState<
+    {size: string; price:number; quantity:number;discount:number}[]
+    >([{ size: "", quantity:1, price: 0.01, discount:0 }]);
 
     // form hook for managing form state and validation
     // z.infer extracts type from Zod schema
@@ -86,6 +95,17 @@ const ProductDetails: FC<ProductDetailsProps> = ({
             },   
         });
     
+    {/** create subscription to form control categoryId */}
+    const selectedCategoryId = useWatch({
+      control: form.control,
+      name: "categoryId",
+    });
+
+    // UseEffect to get subCategories when user pick/change a category
+    useEffect(()=>{})    
+
+    // Extract errors state from form
+    const errors = form.formState.errors;  
 
     // Loading status based on form submission
     const isLoading = form.formState.isSubmitting;
@@ -158,12 +178,14 @@ const ProductDetails: FC<ProductDetailsProps> = ({
     // Whenever colors, sizes, keywords change, we update the form values
     useEffect(()=> {
       form.setValue("colors", colors);
-    },[form, colors]);
+      form.setValue("sizes", sizes);
+    },[form, colors, sizes]);
 
 
     // console.log("*forms watch----->", form.watch());
     // console.log("*colors watch ---->", colors);
-    console.log("form colors----->", form.watch().colors);
+    // console.log("form colors----->", form.watch().colors);
+    console.log("form sizes----->", form.watch().sizes);
     return <AlertDialog>
         <Card className="w-full">
             <CardHeader>
@@ -239,24 +261,40 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                             initialDetail={{ color: "" }}
                             header="Colors"
                             colorPicker
-                          /> {/** 
+                          /> 
+                          
+                          
                           {errors.colors && (
                             <span className="text-sm font-medium text-destructive">
                               {errors.colors.message}
                             </span>
                           )}
-                            */}
+                          
                         </div>
         
                       </div>
 
                       {/* Name */}
+                      <div className="flex flex-col lg:flex-row gap-4">                      
                         <FormField                         
                           control={form.control}
                           name="name"
                           render={({ field })=>(
                             <FormItem className="flex-1">
-                              <FormLabel>Store name</FormLabel>
+                              <FormLabel>Product name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Product Name" {...field} disabled={isLoading} /> 
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}                            
+                        />
+                        <FormField                         
+                          control={form.control}
+                          name="variantName"
+                          render={({ field })=>(
+                            <FormItem className="flex-1">
+                              <FormLabel>Secondary name</FormLabel>
                               <FormControl>
                                 <Input placeholder="Name" {...field} disabled={isLoading} /> 
                               </FormControl>
@@ -264,14 +302,16 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                             </FormItem>
                           )}                            
                         />
+                      </div>
 
                        {/* Description*/}
+                       <div className="flex flex-col lg:flex-row gap-4"> 
                         <FormField                         
                           control={form.control}
                           name="description"
                           render={({ field })=>(
                             <FormItem className="flex-1">
-                              <FormLabel>Store description</FormLabel>
+                              <FormLabel>Product description</FormLabel>
                               <FormControl>
                                 <Textarea placeholder="Description" {...field} disabled={isLoading} /> 
                               </FormControl>
@@ -279,7 +319,108 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                             </FormItem>
                           )}                            
                         />
-                        
+                         <FormField                         
+                          control={form.control}
+                          name="variantDescription"
+                          render={({ field })=>(
+                            <FormItem className="flex-1">
+                              <FormLabel>Secondary description</FormLabel>
+                              <FormControl>
+                                <Textarea placeholder="Description" {...field} disabled={isLoading} /> 
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}                            
+                        />
+                       </div> 
+
+                      {/* Category - SubCategory*/} 
+                      <div className="flex gap-4">
+                        <FormField                           
+                          control={form.control}
+                          name="categoryId"
+                          render={ ({ field }) => (
+                            <FormItem className="flex-1">
+                                <FormLabel>Product Category</FormLabel>
+                               
+                                  <Select
+                                      disabled={isLoading || categories.length==0}
+                                      onValueChange={field.onChange}
+                                      value={field.value}
+                                      defaultValue={field.value}
+                                  >
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue defaultValue={field.value} placeholder="Select a category"/>
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                      {
+                                        categories.map((category) =>(
+                                          <SelectItem key={category.id} value={category.id} >
+                                            {category.name}
+                                          </SelectItem>
+                                        ))
+                                      }
+                                    </SelectContent>
+                                  </Select>                               
+                                <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      { selectedCategoryId && (
+                        <FormField                           
+                          control={form.control}
+                          name="subCategoryId"
+                          render={ ({ field }) => (
+                            <FormItem className="flex-1">
+                                <FormLabel>Product Subcategory</FormLabel>
+                               
+                                  <Select
+                                      disabled={isLoading || categories.length==0}
+                                      onValueChange={field.onChange}
+                                      value={field.value}
+                                      defaultValue={field.value}
+                                  >
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue defaultValue={field.value} placeholder="Select a category"/>
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                      {
+                                        categories.map((category) =>(
+                                          <SelectItem key={category.id} value={category.id} >
+                                            {category.name}
+                                          </SelectItem>
+                                        ))
+                                      }
+                                    </SelectContent>
+                                  </Select>                               
+                                <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+
+                      </div>
+
+                      {/* Sizes */}
+                      <div className="w-full flex flex-col gap-y-3 xl:pl-5">
+                        <ClickToAddInputs 
+                          details={sizes}
+                          setDetails={setSizes}
+                          initialDetail={{size: "", quantity:1, price:0.01, discount:0}}
+                          header="Sizes,  Quantities,  Prices,  Discounts"
+                        />
+                        { errors.sizes && (
+                          <span className="text-sm font-medium text-destructive">
+                              {errors.sizes.message}
+                            </span>
+                        )}
+                          
+                      </div>
+
                       {/* Email - Phone*/}
 
                         <Button 

@@ -134,6 +134,7 @@ const ClickToAddInputs = <T extends Detail,>({
                 placeholder={property}
                 value={detail[property] as string} 
                 min={typeof detail[property]==="number" ? 0 : undefined}
+                step="0.01"
                 onChange={(e)=>
                   handleDetailChange(
                     index, 
