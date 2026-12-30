@@ -116,7 +116,7 @@ export const upsertCategory=async(category: UpsertCategoryInput)=> {
 
 /**
  * Function: getAllCategories
- * Description: Retrives all cateories from the database.
+ * Description: Retrives all categories from the database.
  * Permission level: public
  * Returns: Array of categories sorted by updatedAt date in descending order.
  */
@@ -129,6 +129,27 @@ export const getAllCategories = async()=>{
         },
     });
     return categories;
+
+}
+
+/**
+ * Function: getAllSubCategoriesForCategory
+ * Description: Retrives all sub categories for a category from the database.
+ * Permission level: public
+ * Returns: Array of sub categories sorted by updatedAt date in descending order.
+ */
+
+export const getAllSubCategoriesForCategory = async(categoryId: string)=>{
+    // Get all subcategories of category from the database
+    const subCategories = await db.subCategory.findMany({
+        where:{
+            categoryId,
+        },
+        orderBy: {
+            updatedAt: "desc",
+        },
+    });
+    return subCategories;
 
 }
 

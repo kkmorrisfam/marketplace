@@ -1,7 +1,7 @@
 "use client"
 
 // Prisma model, schema
-import { Category, Store, SubCategory } from "@/generated/prisma/client";
+import { Category, SubCategory } from "@/generated/prisma/client";
 import { ProductFormSchema } from "@/lib/schemas";
 
 // React, Next.js
@@ -26,12 +26,14 @@ import { Textarea } from "@/components/ui/textarea";
 
 // Queries
 import { upsertStore } from "@/queries/store";
+import { getAllSubCategoriesForCategory } from "@/queries/category";
 
 // Types
 import { ProductTypeWithVariantType } from "@/lib/types";
 import ImagesPreviewGrid from "../shared/images-preview-grid";
 import ClickToAddInputs from "./click-to-add";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 
 //interface from store schema already defined
@@ -102,7 +104,43 @@ const ProductDetails: FC<ProductDetailsProps> = ({
     });
 
     // UseEffect to get subCategories when user pick/change a category
-    useEffect(()=>{})    
+    useEffect(()=>{    
+      let ignore = false;
+     
+      const getSubCategories = async ()=> {
+        
+        // if there's no selected CategoryId, then clear array and return
+        // if (!selectedCategoryId) {
+        //   setSubCategories([]);
+        //   return;
+        // }
+        // const getSubCategories = async ()=> {
+          if (!selectedCategoryId) return;
+
+          try {
+            const response = await getAllSubCategoriesForCategory(
+              selectedCategoryId
+            );
+
+            if (!ignore) {
+              setSubCategories(response);
+            }
+            
+          } catch (error) {
+            if (!ignore) {
+              console.error("Error retrieving subcategories: ", error);
+            }
+          };
+        //}
+      };
+
+      getSubCategories();
+
+      return () => {
+        ignore = true;
+      };
+
+    },[selectedCategoryId]);    
 
     // Extract errors state from form
     const errors = form.formState.errors;  
@@ -185,7 +223,7 @@ const ProductDetails: FC<ProductDetailsProps> = ({
     // console.log("*forms watch----->", form.watch());
     // console.log("*colors watch ---->", colors);
     // console.log("form colors----->", form.watch().colors);
-    console.log("form sizes----->", form.watch().sizes);
+    // console.log("form sizes----->", form.watch().sizes);
     return <AlertDialog>
         <Card className="w-full">
             <CardHeader>
@@ -345,7 +383,22 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                                
                                   <Select
                                       disabled={isLoading || categories.length==0}
-                                      onValueChange={field.onChange}
+                                      {/*onValueChange={field.onChange}*/}
+                                      onValueChange={(value) => {
+                                        if (value === field.value) return;
+
+                                        field.onChange(value);
+
+                                        // Clear the previous list of available subcategories
+                                        // can't do this in the useEffect
+                                        setSubCategories([]);
+
+                                        // Clear the previously selected subcategory
+                                        form.setValue("subCategoryId", "", {
+                                            shouldValidate: true,
+                                            shouldDirty: true,
+                                        });
+                                    }}
                                       value={field.value}
                                       defaultValue={field.value}
                                   >
@@ -389,9 +442,12 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                                     </FormControl>
                                     <SelectContent>
                                       {
-                                        categories.map((category) =>(
-                                          <SelectItem key={category.id} value={category.id} >
-                                            {category.name}
+                                        
+                                          subCategories
+                                          .filter((sub) => sub.categoryId === selectedCategoryId)
+                                          .map((sub) => (
+                                             <SelectItem key={sub.id} value={sub.id} >
+                                            {sub.name}
                                           </SelectItem>
                                         ))
                                       }
