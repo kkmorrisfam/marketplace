@@ -12,6 +12,7 @@ const Logo: FC<LogoProps> =({ width, height })=>{
         <Image 
             src={LogoImg}
             alt="GoShop"
+            loading="eager"
             className="w-full h-full object-cover overflow-visible"
         />
     </div>

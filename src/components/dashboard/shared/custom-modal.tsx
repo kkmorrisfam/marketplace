@@ -57,13 +57,11 @@ const CustomModal = ({
             </DialogTitle>
           )
         }
-          {subheading && 
-            <DialogDescription
-              className={subheading ? undefined : "sr-only"}
-          >
-            {subheading || "Complete the information in this dialog."}
-          </DialogDescription>}
-
+        <DialogDescription
+          className={subheading ? undefined : "sr-only"}
+        >
+          {subheading || "Complete the information in this dialog."}
+        </DialogDescription> 
           {children}
         </DialogHeader>
       </DialogContent>
