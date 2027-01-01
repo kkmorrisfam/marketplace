@@ -50,7 +50,7 @@ const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
                 image: data?.image ? [{url:data?.image}] : [],
                 url: data?.url ?? "",
                 featured: data?.featured ?? false,
-                categoryId: data?.categoryId,
+                categoryId: data?.categoryId ?? "",
             },   
         });
     
@@ -59,8 +59,8 @@ const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
     const isLoading = form.formState.isSubmitting;
 
     // *** only use this for testing ***
-    const formData = form.watch();
-    console.log("formData", formData);
+    //const formData = form.watch();
+    //console.log("formData", formData);
 
     // Reset form values when data changes
     useEffect(()=> {
@@ -159,6 +159,7 @@ const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
                                    
                                 />
                               </FormControl>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -199,14 +200,14 @@ const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
                                 <FormLabel>Category</FormLabel>
                                
                                   <Select 
-                                      disabled={isLoading || categories.length==0}
+                                      disabled={isLoading || categories.length===0}
                                       onValueChange={field.onChange}
                                       value={field.value}
-                                      defaultValue={field.value}
+                                      defaultValue={field.value ?? ""}
                                   >
                                     <FormControl>
                                       <SelectTrigger>
-                                        <SelectValue defaultValue={field.value} placeholder="Select a category"/>
+                                        <SelectValue placeholder="Select a category"/>
                                       </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>

@@ -142,6 +142,8 @@ const ProductDetails: FC<ProductDetailsProps> = ({
 
     },[selectedCategoryId]);    
 
+    
+
     // Extract errors state from form
     const errors = form.formState.errors;  
 
@@ -383,7 +385,7 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                                
                                   <Select
                                       disabled={isLoading || categories.length==0}
-                                      {/*onValueChange={field.onChange}*/}
+                                      
                                       onValueChange={(value) => {
                                         if (value === field.value) return;
 

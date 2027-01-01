@@ -88,13 +88,18 @@ export const upsertSubCategory=async(subCategory: UpsertSubCategoryInput)=> {
         if (subCategory.id) {
             return await db.subCategory.update({
                 where: {
-                id: subCategory.id,
+                    id: subCategory.id,
                 },
                 data: {
-                name: subCategory.name,
-                image: subCategory.image,
-                url: subCategory.url,
-                featured: subCategory.featured,
+                    name: subCategory.name,
+                    image: subCategory.image,
+                    url: subCategory.url,
+                    featured: subCategory.featured,
+                    category: {
+                        connect: {
+                            id: subCategory.categoryId,
+                        },
+                    },
                 },
             });
         }
@@ -105,6 +110,11 @@ export const upsertSubCategory=async(subCategory: UpsertSubCategoryInput)=> {
                 image: subCategory.image,
                 url: subCategory.url,
                 featured: subCategory.featured,
+                category: {
+                    connect: {
+                        id: subCategory.categoryId,
+                    },
+                },
             },
         });
 

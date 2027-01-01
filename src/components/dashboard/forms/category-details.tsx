@@ -112,7 +112,8 @@ const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
             })
           }
     }
-    return <AlertDialog>
+    return ( 
+      <AlertDialog>
         <Card className="w-full">
             <CardHeader>
                 <CardTitle>Category Information</CardTitle>
@@ -149,6 +150,7 @@ const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
                                    
                                 />
                               </FormControl>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -216,7 +218,8 @@ const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
                 </Form>
             </CardContent>
         </Card>
-    </AlertDialog>
+      </AlertDialog>
+    )
 }
 
 export default CategoryDetails;

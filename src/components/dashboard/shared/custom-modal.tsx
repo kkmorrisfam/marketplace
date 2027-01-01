@@ -24,15 +24,28 @@ type Props = {
 
 const CustomModal = ({
   children,
-  defaultOpen,
+  defaultOpen = false,
   subheading,
   heading,
   maxWidth,
 }: Props) => {
   const { isOpen, setClose } = useModal();
+
+  console.log("CUSTOM MODAL: isOpen = ", isOpen );
+
   return (
-    <Dialog open={isOpen || defaultOpen} onOpenChange={setClose}>
+    <Dialog 
+      open={isOpen || defaultOpen} 
+      onOpenChange={(open)=> {
+        console.log("DIALOG: onOpenChange", open);
+
+        if (!open) setClose();
+      }}    
+      modal={false}
+    >
       <DialogContent
+        onInteractOutside={(e) => e.preventDefault()}
+        onPointerDownOutside={(e) => e.preventDefault()}
         className={cn(
           "overflow-y-scroll md:max-h-175 md:h-fit h-screen bg-card",
           maxWidth
@@ -47,7 +60,12 @@ const CustomModal = ({
             </DialogTitle>
           )
         }
-          {subheading && <DialogDescription>{subheading}</DialogDescription>}
+          {subheading && 
+            <DialogDescription
+              className={subheading ? undefined : "sr-only"}
+          >
+            {subheading || "Complete the information in this dialog."}
+          </DialogDescription>}
 
           {children}
         </DialogHeader>

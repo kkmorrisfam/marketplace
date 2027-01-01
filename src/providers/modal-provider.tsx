@@ -61,6 +61,9 @@ const ModalProvider: React.FC<ModalProviderProps> = ({ children}) => {
   };
 
   const setClose = () => {
+    console.log("MODAL PROVIDER: setClose called");
+    console.trace("Modal close stack");
+    
     setIsOpen(false);
     setData({});
   };
