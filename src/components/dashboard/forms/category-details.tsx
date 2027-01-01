@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import ImageUpload from "../shared/image-upload";
 import { upsertCategory } from "@/queries/category";
 
+import { useModal } from "@/providers/modal-provider";
+
 // messages
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -31,6 +33,8 @@ interface CategoryDetailsProps {
 const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
     // Hook for routing
     const router = useRouter();
+
+    const { isOpen, setClose } = useModal();
 
     // form hook for managing form state and validation
     // z.infer extracts type from Zod schema
@@ -71,7 +75,7 @@ const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
     const handleSubmit = async(values:z.infer<typeof CategoryFormSchema>) => {
           // console.log(values);
           try {
-            console.log("FORM VALUES: ", values)
+            // console.log("FORM VALUES: ", values)
             // Upserting category data
             const response = await upsertCategory({
              //id:data?.id ? data.id : uuid(), // prisma creates id, so no need to do it here.
@@ -96,11 +100,23 @@ const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
             );
 
             // Redirect or Refresh data
-            if (data?.id) {
+            // if (data?.id) {
+            //   router.refresh();
+            // } else {
+            //   router.push("/dashboard/admin/categories");
+            // }
+
+            // close modal and refresh data if using the modal
+            if (isOpen) {
+              setClose();
+              router.refresh();
+            } else if (data?.id) {
               router.refresh();
             } else {
               router.push("/dashboard/admin/categories");
             }
+
+
           } catch (error) {
             // handling form submission errors
             console.log(error);
@@ -112,6 +128,7 @@ const CategoryDetails: FC<CategoryDetailsProps> = ({data})=>{
             })
           }
     }
+
     return ( 
       <AlertDialog>
         <Card className="w-full">

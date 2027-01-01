@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ImageUpload from "../shared/image-upload";
 import { upsertSubCategory } from "@/queries/subCategory";
+import { useModal } from "@/providers/modal-provider";
 
 // messages
 import { toast } from "sonner";
@@ -34,6 +35,8 @@ interface SubCategoryDetailsProps {
 const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
     // Hook for routing
     const router = useRouter();
+
+    const { isOpen, setClose } = useModal();
 
     // form hook for managing form state and validation
     // z.infer extracts type from Zod schema
@@ -80,7 +83,7 @@ const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
     const handleSubmit = async(values:z.infer<typeof SubCategoryFormSchema>) => {
           // console.log(values);
           try {
-            console.log("FORM VALUES: ", values)
+            // console.log("FORM VALUES: ", values)
             // Upserting category data
             const response = await upsertSubCategory({
              //id:data?.id ? data.id : uuid(), // prisma creates id, so no need to do it here.
@@ -106,11 +109,20 @@ const SubCategoryDetails: FC<SubCategoryDetailsProps> = ({data, categories})=>{
             );
 
             // Redirect or Refresh data
-            if (data?.id) {
+            // if (data?.id) {
+            //   router.refresh();
+            // } else {
+            //   router.push("/dashboard/admin/subCategories");
+            // }
+            if (isOpen) {
+              setClose();
+              router.refresh();
+            } else if ( data?.id ) {
               router.refresh();
             } else {
               router.push("/dashboard/admin/subCategories");
             }
+
           } catch (error) {
             // handling form submission errors
             console.log(error);
