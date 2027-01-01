@@ -5,7 +5,7 @@ import { Category, SubCategory } from "@/generated/prisma/client";
 import { ProductFormSchema } from "@/lib/schemas";
 
 // React, Next.js
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useState, type ComponentProps } from "react";
 import {useForm, useWatch} from 'react-hook-form';
 import { useRouter } from "next/navigation";
 
@@ -27,6 +27,9 @@ import { Textarea } from "@/components/ui/textarea";
 // Queries
 import { upsertStore } from "@/queries/store";
 import { getAllSubCategoriesForCategory } from "@/queries/category";
+
+// ReactTags
+import { WithOutContext as ReactTags } from "react-tag-input";
 
 // Types
 import { ProductTypeWithVariantType } from "@/lib/types";
@@ -214,12 +217,43 @@ const ProductDetails: FC<ProductDetailsProps> = ({
           }
     }
     
+    // Handle keywords input
+    const [keywords, setKeywords]= useState<string[]>(
+      data?.keywords ?? []
+    ); 
+    
+    
+    type Keyword = Parameters<
+      NonNullable<ComponentProps<typeof ReactTags>["handleAddition"]>
+    >[0];
+
+    const handleAddition=(keyword:Keyword)=>{
+      // use the latest pending state supplied by react
+      setKeywords((prev)=> {
+        // don't allow more than 10 keywords
+        if(prev.length>=10) return prev;
+
+        //add new keyword to array
+        return [...prev, keyword.text];
+
+      })
+      
+    };
+
+    const handleDeleteKeyword=(i:number)=>{
+      // get the previous keywords
+      setKeywords((prev)=> 
+        // set all keywords except the one at the index passed in
+        prev.filter((_, index)=>index!==i)
+      );
+    };
 
     // Whenever colors, sizes, keywords change, we update the form values
     useEffect(()=> {
       form.setValue("colors", colors);
       form.setValue("sizes", sizes);
-    },[form, colors, sizes]);
+      form.setValue("keywords", keywords)
+    },[form, colors, sizes, keywords]);
 
 
     // console.log("*forms watch----->", form.watch());
@@ -463,8 +497,77 @@ const ProductDetails: FC<ProductDetailsProps> = ({
 
                       </div>
 
+                      {/* Brand, Sku*/}
+                      <div className="flex flex-col lg:flex-row gap-4">
+                        <FormField                         
+                          control={form.control}
+                          name="brand"
+                          render={({ field })=>(
+                            <FormItem className="flex-1">
+                              <FormLabel>Product brand</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Brand" {...field} disabled={isLoading} /> 
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}                            
+                        />
+                        <FormField                         
+                          control={form.control}
+                          name="sku"
+                          render={({ field })=>(
+                            <FormItem className="flex-1">
+                              <FormLabel>Product SKU</FormLabel>
+                              <FormControl>
+                                <Input placeholder="SKU" {...field} disabled={isLoading} /> 
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}                            
+                        />
+                      </div> 
+
+                      {/* Keywords */}
+                    <div className="space-y-6">
+                        <FormField 
+                        control={form.control}
+                        name="keywords"
+                        render={({field})=>(
+                          <FormItem className="relative flex-1">
+                            <FormLabel>Product Keywords</FormLabel>
+                            <FormControl>
+                              <ReactTags 
+                                handleAddition={handleAddition}
+                                handleDelete={handleDeleteKeyword}
+                                autocomplete
+                                placeholder="Keywords (e.g., winter jacket, warm, stylish)"
+                                classNames={{
+                                  tagInputField:
+                                    "bg-background border rounded-md p-2 w-full focus:outline-none",
+                                }}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}  
+                      />
+                      <div className="flex flex-wrap gap-1">
+                        {
+                          keywords.map((k,i)=><div
+                            key={i}
+                            className="text-xs inline-flex items-center px-3 py-1 bg-blue-200 text-blue-700 rounded-full gap-x-2"
+                          >
+                            <span>{k}</span>
+                            <span 
+                              className="cursor-pointer"
+                              onClick={()=>handleDeleteKeyword(i)}
+                            >X</span>
+                          </div>)
+                        }
+                      </div>
+                    </div>
+
                       {/* Sizes */}
-                      <div className="w-full flex flex-col gap-y-3 xl:pl-5">
+                      <div className="w-full flex flex-col gap-y-3">
                         <ClickToAddInputs 
                           details={sizes}
                           setDetails={setSizes}
@@ -479,16 +582,36 @@ const ProductDetails: FC<ProductDetailsProps> = ({
                           
                       </div>
 
-                      {/* Email - Phone*/}
-
+                      {/* Is On Sale */}
+                       <FormField 
+                          control={form.control}
+                          name="isSale"
+                          render={( {field} ) =>(
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                              <FormControl>
+                                <Checkbox 
+                                  checked={field.value}
+                                 
+                                  onCheckedChange={field.onChange}                                  
+                                />                                
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel>On Sale</FormLabel>
+                                <FormDescription>
+                                    Is this product on sale?
+                                </FormDescription>
+                              </div>
+                            </FormItem>
+                          )}
+                        />
                         <Button 
                           type="submit" 
                           disabled={isLoading}>
                           {isLoading
                             ? "loading..."
                             : data?.productId && data.variantId
-                            ? "Save Store information"
-                            : "Create Store"
+                            ? "Save Product information"
+                            : "Create Product"
                           }
                         </Button>
                     </form>
