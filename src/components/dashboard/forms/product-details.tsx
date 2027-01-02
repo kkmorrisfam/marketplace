@@ -39,7 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 // Queries
-import { upsertStore } from "@/queries/store";
+import { upsertProduct } from "@/queries/product";
 import { getAllSubCategoriesForCategory } from "@/queries/category";
 
 // ReactTags
